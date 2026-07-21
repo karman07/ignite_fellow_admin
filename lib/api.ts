@@ -1,0 +1,200 @@
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000";
+
+class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function parseOrThrow(res: Response, fallbackMessage: string) {
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    const message = Array.isArray(data.message)
+      ? data.message.join(", ")
+      : data.message || fallbackMessage;
+    throw new ApiError(message, res.status);
+  }
+
+  return data;
+}
+
+function authHeaders(idToken: string, extra: Record<string, string> = {}) {
+  return { Authorization: `Bearer ${idToken}`, ...extra };
+}
+
+async function request(
+  idToken: string,
+  path: string,
+  {
+    method = "GET",
+    body,
+    fallbackMessage,
+  }: { method?: string; body?: unknown; fallbackMessage?: string } = {},
+) {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers: authHeaders(idToken, body ? { "Content-Type": "application/json" } : {}),
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  return parseOrThrow(res, fallbackMessage || "Something went wrong. Please try again.");
+}
+
+export function assetUrl(path?: string) {
+  if (!path) return "";
+  return path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
+}
+
+// ---- Auth / profile ----
+
+export function fetchMyProfile(idToken: string) {
+  return request(idToken, "/auth/me", { fallbackMessage: "Could not load your profile." });
+}
+
+// ---- Uploads ----
+
+export async function uploadFile(idToken: string, file: File) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch(`${API_BASE_URL}/uploads`, {
+    method: "POST",
+    headers: authHeaders(idToken),
+    body: formData,
+  });
+
+  return parseOrThrow(res, "File upload failed.");
+}
+
+// ---- Courses ----
+
+export function fetchCourses(idToken: string) {
+  return request(idToken, "/courses", { fallbackMessage: "Could not load courses." });
+}
+
+export function createCourse(idToken: string, payload: unknown) {
+  return request(idToken, "/courses", { method: "POST", body: payload, fallbackMessage: "Could not create course." });
+}
+
+export function updateCourse(idToken: string, courseId: string, payload: unknown) {
+  return request(idToken, `/courses/${courseId}`, {
+    method: "PATCH",
+    body: payload,
+    fallbackMessage: "Could not update course.",
+  });
+}
+
+export function deleteCourse(idToken: string, courseId: string) {
+  return request(idToken, `/courses/${courseId}`, { method: "DELETE", fallbackMessage: "Could not delete course." });
+}
+
+// ---- Resources ----
+
+export function fetchResources(idToken: string) {
+  return request(idToken, "/resources", { fallbackMessage: "Could not load resources." });
+}
+
+export function createResource(idToken: string, payload: unknown) {
+  return request(idToken, "/resources", {
+    method: "POST",
+    body: payload,
+    fallbackMessage: "Could not create resource.",
+  });
+}
+
+export function updateResource(idToken: string, resourceId: string, payload: unknown) {
+  return request(idToken, `/resources/${resourceId}`, {
+    method: "PATCH",
+    body: payload,
+    fallbackMessage: "Could not update resource.",
+  });
+}
+
+export function deleteResource(idToken: string, resourceId: string) {
+  return request(idToken, `/resources/${resourceId}`, {
+    method: "DELETE",
+    fallbackMessage: "Could not delete resource.",
+  });
+}
+
+// ---- Assignments ----
+
+export function fetchAssignments(idToken: string) {
+  return request(idToken, "/assignments", { fallbackMessage: "Could not load assignments." });
+}
+
+export function createAssignment(idToken: string, payload: unknown) {
+  return request(idToken, "/assignments", {
+    method: "POST",
+    body: payload,
+    fallbackMessage: "Could not create assignment.",
+  });
+}
+
+export function updateAssignment(idToken: string, assignmentId: string, payload: unknown) {
+  return request(idToken, `/assignments/${assignmentId}`, {
+    method: "PATCH",
+    body: payload,
+    fallbackMessage: "Could not update assignment.",
+  });
+}
+
+export function deleteAssignment(idToken: string, assignmentId: string) {
+  return request(idToken, `/assignments/${assignmentId}`, {
+    method: "DELETE",
+    fallbackMessage: "Could not delete assignment.",
+  });
+}
+
+export function fetchAssignmentSubmissions(idToken: string, assignmentId: string) {
+  return request(idToken, `/assignments/${assignmentId}/submissions`, {
+    fallbackMessage: "Could not load submissions.",
+  });
+}
+
+export function gradeSubmission(idToken: string, submissionId: string, payload: unknown) {
+  return request(idToken, `/assignments/submissions/${submissionId}/grade`, {
+    method: "PATCH",
+    body: payload,
+    fallbackMessage: "Could not save grade.",
+  });
+}
+
+// ---- Workshops ----
+
+export function fetchAllWorkshops(idToken: string, status?: string) {
+  const qs = status ? `?status=${status}` : "";
+  return request(idToken, `/workshops${qs}`, { fallbackMessage: "Could not load workshops." });
+}
+
+export function adminReviewWorkshop(idToken: string, workshopId: string, payload: unknown) {
+  return request(idToken, `/workshops/${workshopId}/admin-review`, {
+    method: "PATCH",
+    body: payload,
+    fallbackMessage: "Could not save review.",
+  });
+}
+
+// ---- Payouts ----
+
+export function fetchAllPayouts(idToken: string) {
+  return request(idToken, "/payouts", { fallbackMessage: "Could not load payouts." });
+}
+
+// ---- Reimbursements ----
+
+export function fetchReimbursementsForReview(idToken: string) {
+  return request(idToken, "/reimbursements", { fallbackMessage: "Could not load reimbursements." });
+}
+
+export function updateReimbursementStatus(idToken: string, reimbursementId: string, payload: unknown) {
+  return request(idToken, `/reimbursements/${reimbursementId}/status`, {
+    method: "PATCH",
+    body: payload,
+    fallbackMessage: "Could not update reimbursement.",
+  });
+}
