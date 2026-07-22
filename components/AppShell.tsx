@@ -7,6 +7,11 @@ import {
   ClipboardCheck,
   CalendarCheck,
   Wallet,
+  Building,
+  Award,
+  BookOpen,
+  Camera,
+  Settings,
   Loader2,
   ShieldAlert,
 } from "lucide-react";
@@ -20,6 +25,11 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Submissions", href: "/submissions", icon: ClipboardCheck },
   { label: "Workshops", href: "/workshops", icon: CalendarCheck },
   { label: "Payouts", href: "/payouts", icon: Wallet },
+  { label: "Institutions", href: "/institutions", icon: Building },
+  { label: "Fellows", href: "/fellows", icon: Award },
+  { label: "Stories", href: "/stories", icon: BookOpen },
+  { label: "Media", href: "/media", icon: Camera },
+  { label: "Settings", href: "/settings", icon: Settings },
 ];
 
 type Profile = {

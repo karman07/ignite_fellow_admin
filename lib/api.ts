@@ -185,6 +185,14 @@ export function fetchAllPayouts(idToken: string) {
   return request(idToken, "/payouts", { fallbackMessage: "Could not load payouts." });
 }
 
+export function markPayoutSent(idToken: string, payoutId: string, payload: unknown = {}) {
+  return request(idToken, `/payouts/${payoutId}/status`, {
+    method: "PATCH",
+    body: { status: "sent", ...(payload as Record<string, unknown>) },
+    fallbackMessage: "Could not update payout.",
+  });
+}
+
 // ---- Reimbursements ----
 
 export function fetchReimbursementsForReview(idToken: string) {
@@ -196,5 +204,74 @@ export function updateReimbursementStatus(idToken: string, reimbursementId: stri
     method: "PATCH",
     body: payload,
     fallbackMessage: "Could not update reimbursement.",
+  });
+}
+
+// ---- Institutions & Fellows (admin view/edit of user profiles) ----
+
+export function fetchInstitutions(idToken: string) {
+  return request(idToken, "/users/institutions", { fallbackMessage: "Could not load institutions." });
+}
+
+export function fetchInstructors(idToken: string) {
+  return request(idToken, "/users/instructors", { fallbackMessage: "Could not load fellows." });
+}
+
+export function adminUpdateUser(idToken: string, userId: string, payload: unknown) {
+  return request(idToken, `/users/${userId}`, {
+    method: "PATCH",
+    body: payload,
+    fallbackMessage: "Could not save changes.",
+  });
+}
+
+// ---- Stories ----
+
+export function fetchStories(idToken: string) {
+  return request(idToken, "/stories", { fallbackMessage: "Could not load stories." });
+}
+
+export function createStory(idToken: string, payload: unknown) {
+  return request(idToken, "/stories", { method: "POST", body: payload, fallbackMessage: "Could not create story." });
+}
+
+export function updateStory(idToken: string, id: string, payload: unknown) {
+  return request(idToken, `/stories/${id}`, {
+    method: "PATCH",
+    body: payload,
+    fallbackMessage: "Could not update story.",
+  });
+}
+
+export function deleteStory(idToken: string, id: string) {
+  return request(idToken, `/stories/${id}`, { method: "DELETE", fallbackMessage: "Could not delete story." });
+}
+
+// ---- Site settings ----
+
+export function fetchSettings(idToken: string) {
+  return request(idToken, "/stats/settings", { fallbackMessage: "Could not load settings." });
+}
+
+export function updateSettings(idToken: string, payload: unknown) {
+  return request(idToken, "/stats/settings", {
+    method: "PATCH",
+    body: payload,
+    fallbackMessage: "Could not save settings.",
+  });
+}
+
+// ---- Media submissions ----
+
+export function fetchMediaSubmissions(idToken: string, status?: string) {
+  const qs = status ? `?status=${status}` : "";
+  return request(idToken, `/media${qs}`, { fallbackMessage: "Could not load submissions." });
+}
+
+export function reviewMediaSubmission(idToken: string, id: string, payload: unknown) {
+  return request(idToken, `/media/${id}/review`, {
+    method: "PATCH",
+    body: payload,
+    fallbackMessage: "Could not update submission.",
   });
 }

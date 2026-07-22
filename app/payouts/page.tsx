@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Wallet, Receipt } from "lucide-react";
+import { Wallet, Receipt, Send, Loader2 } from "lucide-react";
 import DashboardHeader from "../../components/DashboardHeader";
 import SectionCard from "../../components/ui/SectionCard";
 import EmptyState from "../../components/ui/EmptyState";
@@ -76,6 +76,17 @@ export default function AdminPayoutsPage() {
     }
   };
 
+  const markPayoutSent = async (id: string) => {
+    setBusyId(id);
+    try {
+      const idToken = await currentUser!.getIdToken();
+      const updated = await api.markPayoutSent(idToken, id);
+      setPayouts((prev) => prev.map((p) => (p.id === id ? updated : p)));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <DashboardHeader
       eyebrow="Payouts"
@@ -90,7 +101,7 @@ export default function AdminPayoutsPage() {
             <div key={payout.id} className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 px-4 py-3">
               <div className="min-w-0">
                 <p className="text-xs font-black text-brand-primary truncate">
-                  {payout.instructor?.name} · {payout.workshopEvent?.course?.title}
+                  {payout.instructor?.name} · {payout.workshopEvent?.course?.title || "Direct Support Payment"}
                 </p>
                 <p className="text-[11px] font-semibold text-slate-400">
                   From {payout.institution?.campus?.institutionName || payout.institution?.name} · {payout.method.toUpperCase()}
@@ -98,7 +109,18 @@ export default function AdminPayoutsPage() {
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 <span className="text-sm font-black text-brand-primary">₹{payout.amount}</span>
-                <StatusText tone={PAYOUT_STATUS_TONE[payout.status]}>{payout.status}</StatusText>
+                {payout.status === "pending" ? (
+                  <button
+                    onClick={() => markPayoutSent(payout.id)}
+                    disabled={busyId === payout.id}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-black text-white bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-full uppercase tracking-wider transition-all disabled:opacity-60"
+                  >
+                    {busyId === payout.id ? <Loader2 size={11} className="animate-spin" /> : <Send size={11} />}
+                    Mark Sent
+                  </button>
+                ) : (
+                  <StatusText tone={PAYOUT_STATUS_TONE[payout.status]}>{payout.status}</StatusText>
+                )}
               </div>
             </div>
           ))}
