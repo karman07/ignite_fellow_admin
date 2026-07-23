@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Camera, Check, X, Loader2, Video } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Camera, Check, X, Loader2, Video, Upload, Trash2 } from "lucide-react";
 import DashboardHeader from "../../components/DashboardHeader";
 import SectionCard from "../../components/ui/SectionCard";
 import EmptyState from "../../components/ui/EmptyState";
@@ -36,12 +36,22 @@ type Submission = {
   submittedBy?: { name?: string; email?: string };
 };
 
+function slugToCaption(filename: string) {
+  return filename
+    .replace(/\.[^/.]+$/, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim() || "Untitled";
+}
+
 export default function MediaPage() {
   const { currentUser } = useAuth();
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("pending");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const load = async (status: string) => {
     setLoading(true);
@@ -72,26 +82,83 @@ export default function MediaPage() {
     }
   };
 
+  const remove = async (id: string) => {
+    if (!window.confirm("Remove this image? It will disappear from the public gallery.")) return;
+    setBusyId(id);
+    try {
+      const idToken = await currentUser!.getIdToken();
+      await api.deleteMediaSubmission(idToken, id);
+      setSubmissions((prev) => prev.filter((s) => s.id !== id));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length === 0) return;
+
+    setUploading(true);
+    try {
+      const idToken = await currentUser!.getIdToken();
+      for (const file of files) {
+        const uploaded = await api.uploadFile(idToken, file);
+        await api.addToGallery(idToken, {
+          type: "photo",
+          url: uploaded.url,
+          caption: slugToCaption(file.name),
+        });
+      }
+      if (filter === "approved" || filter === "") {
+        await load(filter);
+      } else {
+        setFilter("approved");
+      }
+    } finally {
+      setUploading(false);
+    }
+  };
+
   return (
     <DashboardHeader
       eyebrow="Media"
       title="Photos & Video Submissions"
-      description="Approve submissions to feature them on the public Ignite website."
+      description="Approve instructor submissions, or upload images straight into the public gallery."
       actions={
-        <div className="flex gap-2">
-          {FILTERS.map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`text-xs font-black uppercase tracking-wider px-4 py-2 rounded-full transition-all ${
-                filter === f
-                  ? "bg-brand-primary text-white"
-                  : "bg-white border border-slate-200 text-[#55708F] hover:border-brand-orange"
-              }`}
-            >
-              {FILTER_LABEL[f]}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex gap-2">
+            {FILTERS.map((f) => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`text-xs font-black uppercase tracking-wider px-4 py-2 rounded-full transition-all ${
+                  filter === f
+                    ? "bg-brand-primary text-white"
+                    : "bg-white border border-slate-200 text-[#55708F] hover:border-brand-orange"
+                }`}
+              >
+                {FILTER_LABEL[f]}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            className="inline-flex items-center gap-2 text-xs font-black text-white bg-brand-orange hover:bg-brand-orange-light px-5 py-2.5 rounded-full uppercase tracking-wider transition-all shadow-md disabled:opacity-60"
+          >
+            {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+            Upload to Gallery
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={handleUpload}
+          />
         </div>
       }
     >
@@ -123,7 +190,7 @@ export default function MediaPage() {
               <div className="min-w-0">
                 <p className="text-xs font-black text-brand-primary truncate">{item.caption}</p>
                 <p className="text-[11px] font-semibold text-slate-400 truncate">
-                  {item.submittedBy?.name || item.submittedBy?.email}
+                  {item.submittedBy?.name || item.submittedBy?.email || "Uploaded by admin"}
                 </p>
                 {item.description && (
                   <p className="mt-1 text-[11px] font-semibold text-slate-400 leading-relaxed">
@@ -160,6 +227,16 @@ export default function MediaPage() {
                 {item.reviewNote}
               </p>
             )}
+
+            <div className="flex justify-end border-t border-slate-100 pt-3">
+              <button
+                onClick={() => remove(item.id)}
+                disabled={busyId === item.id}
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-400 hover:text-red-600 transition-colors disabled:opacity-60"
+              >
+                <Trash2 size={12} /> Delete
+              </button>
+            </div>
           </SectionCard>
         ))}
       </div>

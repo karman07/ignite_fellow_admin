@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpen, Plus, Pencil, Trash2, Loader2, Image as ImageIcon } from "lucide-react";
+import { BookOpen, Plus, Pencil, Trash2, Loader2, Image as ImageIcon, FolderOpen } from "lucide-react";
 import DashboardHeader from "../../components/DashboardHeader";
 import SectionCard from "../../components/ui/SectionCard";
 import EmptyState from "../../components/ui/EmptyState";
 import { SkeletonCard } from "../../components/ui/Skeleton";
 import Modal from "../../components/ui/Modal";
+import MediaLibraryPicker from "../../components/ui/MediaLibraryPicker";
 import { useAuth } from "../../context/AuthContext";
 import { assetUrl } from "../../lib/api";
 import * as api from "../../lib/api";
@@ -64,6 +65,7 @@ function StoryFormModal({
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [showLibrary, setShowLibrary] = useState(false);
 
   const handleImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -157,18 +159,36 @@ function StoryFormModal({
         </div>
 
         <Field label="Cover Image">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             {imageUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={assetUrl(imageUrl)} alt="Cover" className="h-14 w-14 rounded-xl object-cover border border-slate-200" />
+              <img src={assetUrl(imageUrl)} alt="Cover" className="h-14 w-14 rounded-xl object-cover border border-slate-200 shrink-0" />
             )}
             <label className="flex-1 flex items-center justify-center gap-2 border-2 border-dashed border-slate-300 rounded-2xl py-4 cursor-pointer hover:border-blue-400 transition-colors">
               {uploading ? <Loader2 size={16} className="animate-spin text-slate-400" /> : <ImageIcon size={16} className="text-slate-400" />}
               <span className="text-xs font-bold text-brand-primary">{imageUrl ? "Replace image" : "Upload cover image"}</span>
               <input type="file" accept="image/*" className="hidden" onChange={handleImageFile} />
             </label>
+            <button
+              type="button"
+              onClick={() => setShowLibrary(true)}
+              className="flex-1 flex items-center justify-center gap-2 border-2 border-dashed border-slate-300 rounded-2xl py-4 hover:border-blue-400 transition-colors"
+            >
+              <FolderOpen size={16} className="text-slate-400" />
+              <span className="text-xs font-bold text-brand-primary">Choose from library</span>
+            </button>
           </div>
         </Field>
+
+        {showLibrary && (
+          <MediaLibraryPicker
+            onClose={() => setShowLibrary(false)}
+            onSelect={(item) => {
+              setImageUrl(item.url);
+              setShowLibrary(false);
+            }}
+          />
+        )}
 
         <Field label="Snippet (short preview text)">
           <textarea rows={2} value={snippet} onChange={(e) => setSnippet(e.target.value)} className={`${inputClass} resize-none`} required />

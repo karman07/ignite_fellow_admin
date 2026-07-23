@@ -275,3 +275,36 @@ export function reviewMediaSubmission(idToken: string, id: string, payload: unkn
     fallbackMessage: "Could not update submission.",
   });
 }
+
+export function deleteMediaSubmission(idToken: string, id: string) {
+  return request(idToken, `/media/${id}`, { method: "DELETE", fallbackMessage: "Could not delete image." });
+}
+
+// ---- Media library (reusable images for stories & gallery) ----
+
+export function fetchMediaLibrary(idToken: string) {
+  return request(idToken, "/media/library", { fallbackMessage: "Could not load media library." });
+}
+
+export function addToGallery(idToken: string, payload: unknown) {
+  return request(idToken, "/media/library", {
+    method: "POST",
+    body: payload,
+    fallbackMessage: "Could not add image to gallery.",
+  });
+}
+
+// ---- Leads (Contact & Host With Us submissions) ----
+
+export function fetchLeads(idToken: string, status?: string) {
+  const qs = status ? `?status=${status}` : "";
+  return request(idToken, `/leads${qs}`, { fallbackMessage: "Could not load leads." });
+}
+
+export function updateLeadStatus(idToken: string, id: string, status: string) {
+  return request(idToken, `/leads/${id}`, {
+    method: "PATCH",
+    body: { status },
+    fallbackMessage: "Could not update lead.",
+  });
+}

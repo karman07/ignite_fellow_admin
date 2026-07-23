@@ -14,6 +14,7 @@ import {
   Settings,
   Loader2,
   ShieldAlert,
+  Inbox,
 } from "lucide-react";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import Sidebar, { type NavItem } from "./Sidebar";
@@ -29,6 +30,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Fellows", href: "/fellows", icon: Award },
   { label: "Stories", href: "/stories", icon: BookOpen },
   { label: "Media", href: "/media", icon: Camera },
+  { label: "Leads", href: "/leads", icon: Inbox },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
