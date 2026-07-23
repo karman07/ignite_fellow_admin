@@ -58,16 +58,23 @@ export function fetchMyProfile(idToken: string) {
 // ---- Uploads ----
 
 export async function uploadFile(idToken: string, file: File) {
-  const formData = new FormData();
-  formData.append("file", file);
-
   const res = await fetch(`${API_BASE_URL}/uploads`, {
     method: "POST",
-    headers: authHeaders(idToken),
-    body: formData,
+    headers: authHeaders(idToken, { "Content-Type": "application/json" }),
+    body: JSON.stringify({ filename: file.name, mimeType: file.type }),
   });
+  const { uploadUrl, url } = await parseOrThrow(res, "Could not prepare upload.");
 
-  return parseOrThrow(res, "File upload failed.");
+  const putRes = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": file.type },
+    body: file,
+  });
+  if (!putRes.ok) {
+    throw new Error("File upload failed.");
+  }
+
+  return { url, originalName: file.name, size: file.size, mimeType: file.type };
 }
 
 // ---- Courses ----
