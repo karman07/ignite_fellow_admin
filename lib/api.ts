@@ -200,6 +200,12 @@ export function markPayoutSent(idToken: string, payoutId: string, payload: unkno
   });
 }
 
+// ---- Sponsorships (Razorpay) ----
+
+export function fetchSponsorships(idToken: string) {
+  return request(idToken, "/sponsorships", { fallbackMessage: "Could not load sponsorships." });
+}
+
 // ---- Reimbursements ----
 
 export function fetchReimbursementsForReview(idToken: string) {

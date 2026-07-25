@@ -94,7 +94,7 @@ export default function Sidebar({
     <>
       <div className="lg:hidden sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
         <div className="flex items-center gap-1.5">
-          <span className="text-[#FF9F1C] text-base">✦</span>
+          <span className="text-brand-orange text-base">✦</span>
           <span className="text-base font-black text-[#0B1F4D] tracking-tight">Ignite Admin</span>
         </div>
         <button onClick={() => setIsOpen(true)} className="p-2 text-[#0B1F4D]" aria-label="Open menu">

@@ -200,7 +200,7 @@ export default function FellowsPage() {
                     className="h-11 w-11 rounded-full object-cover border border-slate-200 shrink-0"
                   />
                 ) : (
-                  <div className="h-11 w-11 rounded-full bg-amber-50 text-brand-orange flex items-center justify-center shrink-0 font-black text-sm">
+                  <div className="h-11 w-11 rounded-full bg-brand-accent-soft text-brand-orange flex items-center justify-center shrink-0 font-black text-sm">
                     {fellow.name?.[0]?.toUpperCase() || "?"}
                   </div>
                 )}

@@ -26,6 +26,12 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
+type Institution = {
+  id: string;
+  name: string;
+  campus?: { institutionName?: string };
+};
+
 type Story = {
   _id: string;
   slug: string;
@@ -39,14 +45,17 @@ type Story = {
   quote?: string;
   body: string[];
   order: number;
+  institution?: { _id: string; name: string; campus?: { institutionName?: string } } | null;
 };
 
 function StoryFormModal({
   initial,
+  institutions,
   onClose,
   onSaved,
 }: {
   initial: Story | null;
+  institutions: Institution[];
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -62,6 +71,7 @@ function StoryFormModal({
   const [quote, setQuote] = useState(initial?.quote || "");
   const [body, setBody] = useState((initial?.body || []).join("\n\n"));
   const [order, setOrder] = useState(initial?.order ?? 0);
+  const [institutionId, setInstitutionId] = useState(initial?.institution?._id || "");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -101,6 +111,7 @@ function StoryFormModal({
           .map((p) => p.trim())
           .filter(Boolean),
         order: Number(order),
+        institution: institutionId || undefined,
       };
       if (initial?._id) {
         await api.updateStory(idToken, initial._id, payload);
@@ -155,6 +166,16 @@ function StoryFormModal({
           </Field>
           <Field label="Order">
             <input type="number" value={order} onChange={(e) => setOrder(Number(e.target.value))} className={inputClass} />
+          </Field>
+          <Field label="Institution (optional — shows on their campus profile)">
+            <select value={institutionId} onChange={(e) => setInstitutionId(e.target.value)} className={inputClass}>
+              <option value="">None</option>
+              {institutions.map((inst) => (
+                <option key={inst.id} value={inst.id}>
+                  {inst.campus?.institutionName || inst.name}
+                </option>
+              ))}
+            </select>
           </Field>
         </div>
 
@@ -218,13 +239,18 @@ function StoryFormModal({
 export default function StoriesPage() {
   const { currentUser } = useAuth();
   const [stories, setStories] = useState<Story[]>([]);
+  const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState<{ initial: Story | null } | null>(null);
 
   const load = async () => {
     const idToken = await currentUser!.getIdToken();
-    const data = await api.fetchStories(idToken);
-    setStories(data);
+    const [storiesData, institutionsData] = await Promise.all([
+      api.fetchStories(idToken),
+      api.fetchInstitutions(idToken),
+    ]);
+    setStories(storiesData);
+    setInstitutions(institutionsData);
     setLoading(false);
   };
 
@@ -298,7 +324,14 @@ export default function StoriesPage() {
                 <p className="text-[11px] font-semibold text-slate-400 truncate">{story.meta}</p>
               </div>
             </div>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-brand-orange">{story.category}</p>
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-brand-orange">{story.category}</p>
+              {story.institution && (
+                <p className="text-[11px] font-bold text-brand-accent">
+                  · {story.institution.campus?.institutionName || story.institution.name}
+                </p>
+              )}
+            </div>
           </SectionCard>
         ))}
       </div>
@@ -306,6 +339,7 @@ export default function StoriesPage() {
       {modal && (
         <StoryFormModal
           initial={modal.initial}
+          institutions={institutions}
           onClose={() => setModal(null)}
           onSaved={() => {
             setModal(null);

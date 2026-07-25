@@ -219,7 +219,7 @@ export default function InstitutionsPage() {
                   className="h-11 w-11 rounded-xl object-cover border border-slate-200 shrink-0"
                 />
               ) : (
-                <div className="h-11 w-11 rounded-xl bg-amber-50 text-brand-orange flex items-center justify-center shrink-0">
+                <div className="h-11 w-11 rounded-xl bg-brand-accent-soft text-brand-orange flex items-center justify-center shrink-0">
                   <Building size={18} />
                 </div>
               )}

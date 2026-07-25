@@ -98,7 +98,7 @@ export default function AdminOverview() {
             icon={Hourglass}
             value={loading ? "…" : active}
             label="In Progress"
-            color="text-brand-orange bg-amber-50"
+            color="text-brand-orange bg-brand-accent-soft"
           />
           <MetricCard
             icon={ClipboardCheck}
@@ -119,7 +119,7 @@ export default function AdminOverview() {
                 href={item.href}
                 className="group flex items-center gap-4 bg-white border border-slate-200 hover:border-brand-orange rounded-2xl p-5 shadow-sm hover:shadow-md transition-all"
               >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-brand-orange group-hover:scale-105 transition-transform">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-accent-soft text-brand-orange group-hover:scale-105 transition-transform">
                   <item.icon size={18} />
                 </div>
                 <div className="flex-1 min-w-0">

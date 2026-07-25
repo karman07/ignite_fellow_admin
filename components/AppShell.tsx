@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   CalendarCheck,
   Wallet,
+  HandCoins,
   Building,
   Award,
   BookOpen,
@@ -26,6 +27,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Submissions", href: "/submissions", icon: ClipboardCheck },
   { label: "Workshops", href: "/workshops", icon: CalendarCheck },
   { label: "Payouts", href: "/payouts", icon: Wallet },
+  { label: "Sponsorships", href: "/sponsorships", icon: HandCoins },
   { label: "Institutions", href: "/institutions", icon: Building },
   { label: "Fellows", href: "/fellows", icon: Award },
   { label: "Stories", href: "/stories", icon: BookOpen },
@@ -126,7 +128,7 @@ function SignInScreen() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full inline-flex items-center justify-center gap-2 text-xs font-black text-white bg-[#FF9F1C] hover:bg-[#FFC233] px-8 py-3.5 rounded-full transition-all shadow-md uppercase tracking-wider disabled:opacity-60"
+          className="w-full inline-flex items-center justify-center gap-2 text-xs font-black text-white bg-brand-orange hover:bg-brand-orange-light px-8 py-3.5 rounded-full transition-all shadow-md uppercase tracking-wider disabled:opacity-60"
         >
           {loading && <Loader2 size={14} className="animate-spin" />}
           Sign In
